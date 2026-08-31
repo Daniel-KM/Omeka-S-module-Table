@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-04 00:00+0000\n"
+"POT-Creation-Date: 2026-08-31 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: data/scripts/upgrade.php:29 Module.php:322
+#: data/scripts/upgrade.php:29 Module.php:339
 #, php-format
 msgid "The module %1$s should be upgraded to version %2$s or later."
 msgstr ""
@@ -73,20 +73,45 @@ msgid "Omeka could not find any tables."
 msgstr ""
 
 #: view/table/admin/table/show-details.phtml:38
-#: view/table/admin/table/show.phtml:41
+#: view/table/admin/table/show.phtml:46
 msgid "Manage multiple labels by code"
 msgstr ""
 
-#: view/table/admin/table/show-details.phtml:74
+#: view/table/admin/table/show-details.phtml:42
+#: view/table/admin/table/show.phtml:44
+msgid "Manage codes as a tree"
+msgstr ""
+
+#: view/table/admin/table/show-details.phtml:78
 msgid "Total codes"
 msgstr ""
 
-#: view/table/admin/table/show.phtml:26
+#: view/table/admin/table/show.phtml:27
+msgid "Edit structure"
+msgstr ""
+
+#: view/table/admin/table/show.phtml:29
 msgid "Edit table"
 msgstr ""
 
-#: view/table/admin/table/show.phtml:96
+#: view/table/admin/table/show.phtml:116
 msgid "No codes"
+msgstr ""
+
+#: view/table/admin/table/structure.phtml:32
+msgid "Table"
+msgstr ""
+
+#: view/table/admin/table/structure.phtml:47
+msgid "Show table"
+msgstr ""
+
+#: view/table/admin/table/structure.phtml:53
+msgid "Open all"
+msgstr ""
+
+#: view/table/admin/table/structure.phtml:53
+msgid "Close all"
 msgstr ""
 
 #: data/scripts/upgrade.php:82
@@ -122,88 +147,134 @@ msgid ""
 "with the locale of the site."
 msgstr ""
 
-#: src/Form/TableForm.php:78
+#: data/scripts/upgrade.php:166
+msgid ""
+"A table can be a tree: set the option on the table, then define the parent "
+"of each code. Existing tables are unchanged and remain flat."
+msgstr ""
+
+#: src/Form/TableForm.php:71
+msgid "Manage codes flat or as a tree"
+msgstr ""
+
+#: src/Form/TableForm.php:73
+msgid "Flat"
+msgstr ""
+
+#: src/Form/TableForm.php:74
+msgid "Tree"
+msgstr ""
+
+#: src/Form/TableForm.php:98
 msgid "Source (generally a url)"
 msgstr ""
 
-#: src/Form/TableForm.php:100
+#: src/Form/TableForm.php:121
+msgid ""
+"List of code, label and parent code separated by \"=\". The order of the "
+"lines is the order of the codes."
+msgstr ""
+
+#: src/Form/TableForm.php:122
 msgid "List of code and label separated by \"=\""
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:251 src/Api/Adapter/TableAdapter.php:335
+#: src/Api/Adapter/TableAdapter.php:327
+msgid "Some parent codes do not exist in the table: {list}."
+msgstr ""
+
+#: src/Api/Adapter/TableAdapter.php:338
+msgid "The code \"{code}\" is one of its own parents."
+msgstr ""
+
+#: src/Api/Adapter/TableAdapter.php:360 src/Api/Adapter/TableAdapter.php:452
 msgid "A table must have a title."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:259
+#: src/Api/Adapter/TableAdapter.php:368
 msgid "The codes must be an array."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:301 src/Api/Adapter/TableAdapter.php:322
+#: src/Api/Adapter/TableAdapter.php:418 src/Api/Adapter/TableAdapter.php:439
 msgid "Some codes are not unique once transliterated: {list}."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:343
+#: src/Api/Adapter/TableAdapter.php:460
 msgid "A slug cannot be longer than 190 characters."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:348
+#: src/Api/Adapter/TableAdapter.php:465
 msgid "A slug should be lower case."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:350
+#: src/Api/Adapter/TableAdapter.php:467
 msgid "A slug should not be a numeric string."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:352
+#: src/Api/Adapter/TableAdapter.php:469
 msgid "A slug cannot be a reserved keyword."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:356
+#: src/Api/Adapter/TableAdapter.php:473
 msgid "The slug \"{slug}\" is already taken."
 msgstr ""
 
-#: src/Api/Adapter/TableAdapter.php:432
+#: src/Api/Adapter/TableAdapter.php:562
 msgid ""
 "The php extension \"intl\" is not installed, so transliteration to ascii is "
 "not managed."
 msgstr ""
 
-#: src/DataType/Table.php:48
-msgid "Table"
-msgstr ""
-
-#: src/Controller/Admin/TableController.php:101
+#: src/Controller/Admin/TableController.php:107
 msgid "Table successfully created. {link}Add another table?{link_end}"
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:145
+#: src/Controller/Admin/TableController.php:157
 msgid "Table successfully updated."
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:170
+#: src/Controller/Admin/TableController.php:182
 msgid "table"
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:188
+#: src/Controller/Admin/TableController.php:200
 msgid "Table successfully deleted."
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:210
+#: src/Controller/Admin/TableController.php:222
 msgid "You must select at least one table to batch delete."
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:219
+#: src/Controller/Admin/TableController.php:231
 msgid "Tables successfully deleted."
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:237
+#: src/Controller/Admin/TableController.php:249
 msgid "Invalid batch query."
 msgstr ""
 
-#: src/Controller/Admin/TableController.php:252
+#: src/Controller/Admin/TableController.php:264
 msgid ""
 "Deleting tables started in background (job {link_job}#{job_id}{link_end}, "
 "{link_log}logs{link_end})."
+msgstr ""
+
+#: src/Controller/Admin/TableController.php:338
+msgid ""
+"The table \"{table}\" is not a tree: enable the option to manage the codes "
+"as a tree first."
+msgstr ""
+
+#: src/Controller/Admin/TableController.php:355
+msgid "The structure sent by the browser is not valid."
+msgstr ""
+
+#: src/Controller/Admin/TableController.php:457
+msgid "Structure successfully updated."
+msgstr ""
+
+#: src/Controller/Admin/TableController.php:460
+msgid "{count} codes were removed, with their descendants."
 msgstr ""
 
 #: config/module.config.php:116
