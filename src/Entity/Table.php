@@ -65,6 +65,23 @@ class Table extends AbstractEntity
     protected $isAssociative = false;
 
     /**
+     * A tree table stores a hierarchy of codes via the parent of each code. The
+     * flag is explicit, so an empty table can be edited as a tree and the
+     * rendering does not depend on the presence of a parent.
+     *
+     * @var bool
+     *
+     * @Column(
+     *     type="boolean",
+     *     nullable=false,
+     *     options={
+     *         "default"=0
+     *     }
+     * )
+     */
+    protected $isTree = false;
+
+    /**
      * @var bool
      *
      * @Column(
@@ -146,8 +163,12 @@ class Table extends AbstractEntity
      *     orphanRemoval=true,
      *     cascade={"persist", "remove", "detach"}
      * )
+     * The position is null on a flat table, so all codes are equal and the
+     * order falls back to the code, as before the support of trees.
+     *
      * @OrderBy(
      *     {
+     *         "position"="ASC",
      *         "code"="ASC",
      *         "label"="ASC"
      *     }
@@ -204,6 +225,25 @@ class Table extends AbstractEntity
     public function isAssociative(): bool
     {
         return $this->isAssociative;
+    }
+
+    public function setIsTree(?bool $isTree): self
+    {
+        $this->isTree = (bool) $isTree;
+        return $this;
+    }
+
+    public function getIsTree(): bool
+    {
+        return $this->isTree;
+    }
+
+    /**
+     * Alias of getIsTree().
+     */
+    public function isTree(): bool
+    {
+        return $this->isTree;
     }
 
     public function setIsPublic(?bool $isPublic): self

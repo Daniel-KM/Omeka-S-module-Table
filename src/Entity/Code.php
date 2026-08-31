@@ -2,6 +2,7 @@
 
 namespace Table\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Omeka\Entity\AbstractEntity;
 
 /**
@@ -19,6 +20,12 @@ use Omeka\Entity\AbstractEntity;
  *             name="idx_table_code",
  *             columns={
  *                 "table_id", "code"
+ *             }
+ *         ),
+ *         @Index(
+ *             name="idx_table_parent",
+ *             columns={
+ *                 "table_id", "parent_id"
  *             }
  *         )
  *     }
@@ -69,6 +76,55 @@ class Code extends AbstractEntity
      */
     protected $label;
 
+    /**
+     * The parent is null for the codes of the first level and for all codes of
+     * a table that is not a tree.
+     *
+     * @ManyToOne(
+     *     targetEntity="Table\Entity\Code",
+     *     inversedBy="children"
+     * )
+     * @JoinColumn(
+     *     nullable=true,
+     *     onDelete="CASCADE"
+     * )
+     */
+    protected $parent;
+
+    /**
+     * @var \Doctrine\Common\Collections\ArrayCollection
+     *
+     * @OneToMany(
+     *     targetEntity="Table\Entity\Code",
+     *     mappedBy="parent"
+     * )
+     * @OrderBy(
+     *     {
+     *         "position"="ASC",
+     *         "code"="ASC"
+     *     }
+     * )
+     */
+    protected $children;
+
+    /**
+     * The position orders the codes inside their level. It is null when the
+     * table is not a tree, so the default order by code applies.
+     *
+     * @var int|null
+     *
+     * @Column(
+     *     type="integer",
+     *     nullable=true
+     * )
+     */
+    protected $position;
+
+    public function __construct()
+    {
+        $this->children = new ArrayCollection();
+    }
+
     public function getId()
     {
         return $this->id;
@@ -105,5 +161,35 @@ class Code extends AbstractEntity
     public function getLabel(): string
     {
         return $this->label;
+    }
+
+    public function setParent(?Code $parent = null): self
+    {
+        $this->parent = $parent;
+        return $this;
+    }
+
+    public function getParent(): ?Code
+    {
+        return $this->parent;
+    }
+
+    /**
+     * @return \Doctrine\Common\Collections\ArrayCollection|\Doctrine\ORM\PersistentCollection
+     */
+    public function getChildren()
+    {
+        return $this->children;
+    }
+
+    public function setPosition(?int $position): self
+    {
+        $this->position = $position;
+        return $this;
+    }
+
+    public function getPosition(): ?int
+    {
+        return $this->position;
     }
 }

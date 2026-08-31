@@ -56,7 +56,7 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
     public function form(PhpRenderer $view)
     {
         $canonical = $this->canonical();
-        $codes = $canonical ? $canonical->codesAssociative() : [];
+        $codes = $canonical ? $this->valueOptions($canonical) : [];
         $select = (new \Laminas\Form\Element\Select('table'))
             ->setValueOptions($codes)
             ->setEmptyOption('');
@@ -114,6 +114,24 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
         return $this->form($view);
     }
 
+    /**
+     * Get the options of the select, with the ascendance for a tree table.
+     *
+     * The stored value is always the code alone: only the label displays the
+     * hierarchy, so a table can become a tree without any data migration.
+     */
+    protected function valueOptions(TableRepresentation $table): array
+    {
+        if (!$table->isTree()) {
+            return $table->codesAssociative();
+        }
+        $result = [];
+        foreach ($table->flatTree() as $data) {
+            $result[$data['code']] = $table->ascendanceFromCode($data['code']);
+        }
+        return $result;
+    }
+
     protected function labelFor(string $code, ?PhpRenderer $view): string
     {
         $table = null;
@@ -127,7 +145,12 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
             }
         }
         $table ??= $this->canonical();
-        return $table ? ($table->labelFromCode($code) ?? $code) : $code;
+        if (!$table) {
+            return $code;
+        }
+        return $table->isTree()
+            ? $table->ascendanceFromCode($code)
+            : ($table->labelFromCode($code) ?? $code);
     }
 
     /**

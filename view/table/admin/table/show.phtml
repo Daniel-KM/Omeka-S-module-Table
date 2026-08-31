@@ -62,7 +62,22 @@ $owner = $table->owner();
             <?php endif; ?>
         </div>
     </dl>
-    <?php if ($table->isAssociative() && $table->codeCount()): ?>
+    <?php if ($table->isTree() && $table->codeCount()): ?>
+    <table class="tablesaw" data-tablesaw-mode="stack">
+        <thead>
+            <th><?= $translate('Code') ?></th>
+            <th><?= $translate('Label') ?></th>
+        </thead>
+        <tbody>
+            <?php foreach ($table->flatTree() as $codeData): ?>
+            <tr>
+                <td><?= $escape($codeData['code']) ?></td>
+                <td style="padding-left: <?= 1 + $codeData['level'] * 2 ?>em;"><?= $escape($codeData['label']) ?></td>
+            </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php elseif ($table->isAssociative() && $table->codeCount()): ?>
     <table class="tablesaw" data-tablesaw-mode="stack">
         <thead>
             <th><?= $translate('Code') ?></th>

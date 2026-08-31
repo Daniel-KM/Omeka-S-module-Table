@@ -67,10 +67,10 @@ class Table extends \Table\Entity\Table implements \Doctrine\ORM\Proxy\Proxy
     public function __sleep()
     {
         if ($this->__isInitialized__) {
-            return ['__isInitialized__', 'id', 'owner', 'slug', 'isAssociative', 'isPublic', 'title', 'lang', 'source', 'comment', 'created', 'modified', 'codes'];
+            return ['__isInitialized__', 'id', 'owner', 'slug', 'isAssociative', 'isTree', 'isPublic', 'title', 'lang', 'source', 'comment', 'created', 'modified', 'codes'];
         }
 
-        return ['__isInitialized__', 'id', 'owner', 'slug', 'isAssociative', 'isPublic', 'title', 'lang', 'source', 'comment', 'created', 'modified', 'codes'];
+        return ['__isInitialized__', 'id', 'owner', 'slug', 'isAssociative', 'isTree', 'isPublic', 'title', 'lang', 'source', 'comment', 'created', 'modified', 'codes'];
     }
 
     /**
@@ -267,6 +267,39 @@ class Table extends \Table\Entity\Table implements \Doctrine\ORM\Proxy\Proxy
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'isAssociative', []);
 
         return parent::isAssociative();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setIsTree(?bool $isTree): \Table\Entity\Table
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setIsTree', [$isTree]);
+
+        return parent::setIsTree($isTree);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getIsTree(): bool
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getIsTree', []);
+
+        return parent::getIsTree();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function isTree(): bool
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'isTree', []);
+
+        return parent::isTree();
     }
 
     /**

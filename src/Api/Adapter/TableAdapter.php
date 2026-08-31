@@ -23,6 +23,7 @@ class TableAdapter extends AbstractEntityAdapter
         'owner' => 'owner',
         'slug' => 'slug',
         'is_associative' => 'isAssociative',
+        'is_tree' => 'isTree',
         'is_public' => 'isPublic',
         'title' => 'title',
         'lang' => 'lang',
@@ -37,6 +38,7 @@ class TableAdapter extends AbstractEntityAdapter
         'owner' => 'owner',
         'slug' => 'slug',
         'is_associative' => 'isAssociative',
+        'is_tree' => 'isTree',
         'is_public' => 'isPublic',
         'title' => 'title',
         'lang' => 'lang',
@@ -62,6 +64,7 @@ class TableAdapter extends AbstractEntityAdapter
         ],
         'bool' => [
             'is_associative' => 'isAssociative',
+            'is_tree' => 'isTree',
             'is_public' => 'isPublic',
         ],
         'datetime_operator' => [
@@ -164,6 +167,10 @@ class TableAdapter extends AbstractEntityAdapter
             $entity->setIsAssociative(!empty($data['o:is_associative']));
         }
 
+        if ($this->shouldHydrate($request, 'o:is_tree')) {
+            $entity->setIsTree(!empty($data['o:is_tree']));
+        }
+
         if ($this->shouldHydrate($request, 'o:is_public')) {
             $entity->setIsPublic((bool) $request->getValue('o:is_public', true));
         }
@@ -197,8 +204,10 @@ class TableAdapter extends AbstractEntityAdapter
     ): void {
         $codes = $request->getValue('o:codes') ?: [];
 
+        $isTree = $table->isTree();
+
         // Codes are already checked in validateRequest().
-        $codes = $this->cleanListOfCodesAndLabels($codes);
+        $codes = $this->cleanListOfCodesAndLabels($codes, $isTree);
 
         // Only associative should deduplicate codes by code.
         $isAssociative = $table->isAssociative();
@@ -209,6 +218,10 @@ class TableAdapter extends AbstractEntityAdapter
         $tableCodes = $table->getCodes();
         $existingCodes = $tableCodes->toArray();
         $newCodes = [];
+
+        // The parent is designated by its code, so all entities are prepared
+        // first, then the hierarchy is set in a second pass.
+        $entitiesByCode = [];
 
         foreach ($codes as $codeData) {
             $codeEntity = current($existingCodes);
@@ -223,7 +236,26 @@ class TableAdapter extends AbstractEntityAdapter
             }
             $codeEntity
                 ->setCode((string) $codeData['code'])
-                ->setLabel((string) $codeData['label']);
+                ->setLabel((string) $codeData['label'])
+                ->setParent(null)
+                ->setPosition($isTree ? $codeData['position'] : null);
+            // In case of a duplicated code, the first one is the parent.
+            $entitiesByCode[(string) $codeData['code']] ??= $codeEntity;
+        }
+
+        if ($isTree) {
+            foreach ($codes as $codeData) {
+                $parentCode = $codeData['parent'];
+                if ($parentCode === null || $parentCode === $codeData['code']) {
+                    continue;
+                }
+                $parentEntity = $entitiesByCode[$parentCode] ?? null;
+                $codeEntity = $entitiesByCode[(string) $codeData['code']] ?? null;
+                if ($parentEntity && $codeEntity && $parentEntity !== $codeEntity) {
+                    $codeEntity->setParent($parentEntity);
+                }
+            }
+            $this->fillPositions($entitiesByCode);
         }
 
         // Remove any codes that weren't reused.
@@ -237,6 +269,83 @@ class TableAdapter extends AbstractEntityAdapter
         foreach ($newCodes as $newCode) {
             $tableCodes->add($newCode);
         }
+    }
+
+    /**
+     * Set a continuous position to the codes of each level of the tree.
+     *
+     * The positions sent by the client may be missing or duplicated, so they
+     * are only used to order the codes inside their level.
+     *
+     * @param \Table\Entity\Code[] $entitiesByCode
+     */
+    protected function fillPositions(array $entitiesByCode): void
+    {
+        $levels = [];
+        $index = 0;
+        foreach ($entitiesByCode as $codeEntity) {
+            $parent = $codeEntity->getParent();
+            $parentCode = $parent ? $parent->getCode() : '';
+            // The index keeps the original order for the codes without
+            // position, and breaks the ties between equal positions.
+            $levels[$parentCode][] = [$codeEntity->getPosition(), ++$index, $codeEntity];
+        }
+
+        foreach ($levels as $level) {
+            usort($level, fn ($a, $b) => ($a[0] ?? PHP_INT_MAX) <=> ($b[0] ?? PHP_INT_MAX) ?: $a[1] <=> $b[1]);
+            $position = 0;
+            foreach ($level as $data) {
+                $data[2]->setPosition(++$position);
+            }
+        }
+    }
+
+    /**
+     * Check that the parents of a tree exist and that there is no cycle.
+     *
+     * @param array $codes Codes prepared via cleanListOfCodesAndLabels().
+     */
+    protected function validateTree(array $codes, ErrorStore $errorStore): bool
+    {
+        // The parent may be null, so the key is checked and not the value: the
+        // first occurrence of a duplicated code carries the parent.
+        $parents = [];
+        foreach ($codes as $codeData) {
+            if (!array_key_exists($codeData['code'], $parents)) {
+                $parents[$codeData['code']] = $codeData['parent'];
+            }
+        }
+
+        $unknown = [];
+        foreach ($parents as $parent) {
+            if ($parent !== null && !array_key_exists($parent, $parents)) {
+                $unknown[$parent] = $parent;
+            }
+        }
+        if ($unknown) {
+            $errorStore->addError('o:codes', new PsrMessage(
+                'Some parent codes do not exist in the table: {list}.', // @translate
+                ['list' => implode(', ', $unknown)]
+            ));
+            return false;
+        }
+
+        foreach ($parents as $code => $parent) {
+            $seen = [$code => true];
+            while ($parent !== null) {
+                if (isset($seen[$parent])) {
+                    $errorStore->addError('o:codes', new PsrMessage(
+                        'The code "{code}" is one of its own parents.', // @translate
+                        ['code' => $code]
+                    ));
+                    return false;
+                }
+                $seen[$parent] = true;
+                $parent = $parents[$parent] ?? null;
+            }
+        }
+
+        return true;
     }
 
     public function validateRequest(Request $request, ErrorStore $errorStore): void
@@ -260,8 +369,10 @@ class TableAdapter extends AbstractEntityAdapter
                 ));
             } else {
                 $isAssociative = !empty($data['o:is_associative']);
+                $isTree = !empty($data['o:is_tree']);
                 $this->validateCodes($data['o:codes'], [
                     'o:is_associative' => $isAssociative,
+                    'o:is_tree' => $isTree,
                     'error_store' => $errorStore,
                 ]);
             }
@@ -279,6 +390,7 @@ class TableAdapter extends AbstractEntityAdapter
      *
      *  @param array $context Managed keys:
      *  - o:is_associative (bool)
+     *  - o:is_tree (bool)
      *  - error_store (ErrorStore)
      */
     public function validateCodes(?array $codes, array $context = []): bool
@@ -288,10 +400,15 @@ class TableAdapter extends AbstractEntityAdapter
         }
 
         $isAssociative = !empty($context['o:is_associative']);
+        $isTree = !empty($context['o:is_tree']);
         $errorStore = $context['error_store'] ?? new ErrorStore();
 
         // Pre-normalize codes to simplify checks.
-        $codes = $this->cleanListOfCodesAndLabels($codes);
+        $codes = $this->cleanListOfCodesAndLabels($codes, $isTree);
+
+        if ($isTree && !$this->validateTree($codes, $errorStore)) {
+            return false;
+        }
 
         if ($isAssociative) {
             $clean = $this->deduplicateByTransliteratedCodes($codes);
@@ -365,23 +482,36 @@ class TableAdapter extends AbstractEntityAdapter
      *
      * Normally, this is checked in form, but it may be skipped via api.
      */
-    public function cleanListOfCodesAndLabels(array $codes): array
+    public function cleanListOfCodesAndLabels(array $codes, bool $isTree = false): array
     {
         $result = [];
 
         foreach ($codes as $codeData) {
+            $parent = isset($codeData['parent']) ? trim((string) $codeData['parent']) : '';
+            $position = isset($codeData['position']) && $codeData['position'] !== ''
+                ? (int) $codeData['position']
+                : null;
             $codeData = array_filter(array_map(fn ($v) => strlen($v ?? '') ? trim((string) $v) : '', $codeData), 'strlen');
             ksort($codeData);
             if (isset($codeData['code']) || isset($codeData['label'])) {
                 $result[] = [
                     'code' => $codeData['code'] ?? $codeData['label'],
                     'label' => $codeData['label'] ?? $codeData['code'],
+                    'parent' => $parent === '' ? null : $parent,
+                    'position' => $position,
                 ];
             }
         }
 
         // In all cases, remove full duplicates (code and label).
         $result = array_values(array_map('unserialize', array_unique(array_map('serialize', $result))));
+
+        // A tree keeps the order of the input, that is the order of the levels:
+        // a code cannot be sorted before its parent, and the position orders
+        // the codes inside each level.
+        if ($isTree) {
+            return $result;
+        }
 
         // Order codes by code and labels early.
         $cmp = function ($a, $b) {

@@ -81,8 +81,12 @@ class TableController extends AbstractActionController
 
     public function addAction()
     {
+        // The column of the parent codes is displayed only for a tree, so the
+        // form is built with the value of the post when it exists.
+        $isTree = !empty($this->params()->fromPost('o:is_tree'));
+
         /** @var \Table\Form\TableForm $form */
-        $form = $this->getForm(TableForm::class);
+        $form = $this->getForm(TableForm::class, ['is_tree' => $isTree]);
         $form
             ->setAttribute('action', $this->url()->fromRoute(null, [], true))
             ->setAttribute('enctype', 'multipart/form-data')
@@ -125,8 +129,12 @@ class TableController extends AbstractActionController
         $data = $table->jsonSerialize();
         $data['o:codes'] = $table->codesData();
 
+        $isTree = $this->getRequest()->isPost()
+            ? !empty($this->params()->fromPost('o:is_tree'))
+            : $table->isTree();
+
         /** @var \Table\Form\TableForm $form */
-        $form = $this->getForm(TableForm::class);
+        $form = $this->getForm(TableForm::class, ['is_tree' => $isTree]);
         $form
             ->setAttribute('action', $this->url()->fromRoute(null, [], true))
             ->setAttribute('enctype', 'multipart/form-data')

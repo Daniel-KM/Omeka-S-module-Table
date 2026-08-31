@@ -41,6 +41,20 @@ class TableRepresentation extends AbstractEntityRepresentation
      */
     protected $labelsToCodes;
 
+    /**
+     * Associative array of codes and parent codes, for a tree table.
+     *
+     * @var array
+     */
+    protected $parentCodes;
+
+    /**
+     * Associative array of parent codes and list of children codes.
+     *
+     * @var array
+     */
+    protected $childrenCodes;
+
     public function getControllerName()
     {
         return 'table';
@@ -61,6 +75,7 @@ class TableRepresentation extends AbstractEntityRepresentation
             'o:owner' => $owner ? $owner->getReference()->jsonSerialize() : null,
             'o:slug' => $this->slug(),
             'o:is_associative' => $this->isAssociative(),
+            'o:is_tree' => $this->isTree(),
             'o:is_public' => $this->isPublic(),
             'o:title' => $this->title(),
             'o:lang' => $this->lang(),
@@ -95,6 +110,11 @@ class TableRepresentation extends AbstractEntityRepresentation
     public function isAssociative(): bool
     {
         return $this->resource->isAssociative();
+    }
+
+    public function isTree(): bool
+    {
+        return $this->resource->isTree();
     }
 
     public function isPublic(): bool
@@ -268,12 +288,160 @@ class TableRepresentation extends AbstractEntityRepresentation
      */
     public function codesData(): array
     {
+        $isTree = $this->isTree();
         $result = [];
         foreach ($this->resource->getCodes() as $codeEntity) {
             // The code may be used multiple times, so it is not used as key.
-            $result[] = [
+            $data = [
                 'code' => $codeEntity->getCode(),
                 'label' => $codeEntity->getLabel(),
+            ];
+            if ($isTree) {
+                $parent = $codeEntity->getParent();
+                $data['parent'] = $parent ? $parent->getCode() : null;
+                $data['position'] = $codeEntity->getPosition();
+            }
+            $result[] = $data;
+        }
+        return $result;
+    }
+
+    /**
+     * Prepare the hierarchy of the codes of a tree table.
+     *
+     * A code may be used by multiple labels, so the hierarchy is stored by code
+     * and the first entity of a code carries the parent.
+     */
+    protected function prepareTree(): void
+    {
+        if ($this->parentCodes !== null) {
+            return;
+        }
+
+        $this->parentCodes = [];
+        $this->childrenCodes = [];
+
+        if (!$this->isTree()) {
+            return;
+        }
+
+        foreach ($this->resource->getCodes() as $codeEntity) {
+            $code = $codeEntity->getCode();
+            if (isset($this->parentCodes[$code])) {
+                continue;
+            }
+            $parent = $codeEntity->getParent();
+            $this->parentCodes[$code] = $parent ? $parent->getCode() : null;
+        }
+
+        foreach ($this->parentCodes as $code => $parentCode) {
+            $this->childrenCodes[(string) $parentCode][] = $code;
+        }
+    }
+
+    /**
+     * Get the parent code of a code, or null for a top level code.
+     */
+    public function parentCode($code): ?string
+    {
+        $this->prepareTree();
+        return $this->parentCodes[(string) $code] ?? null;
+    }
+
+    /**
+     * Get the children codes of a code, or the top level codes when null.
+     */
+    public function childrenCodes($code = null): array
+    {
+        $this->prepareTree();
+        return $this->childrenCodes[(string) $code] ?? [];
+    }
+
+    /**
+     * Get the ascendant codes of a code, from the top level to the parent.
+     *
+     * The loop is limited, so a hierarchy broken in database cannot hang the
+     * rendering.
+     */
+    public function ascendantCodes($code): array
+    {
+        $this->prepareTree();
+        $code = (string) $code;
+        $result = [];
+        $seen = [$code => true];
+        $parent = $this->parentCodes[$code] ?? null;
+        while ($parent !== null && !isset($seen[$parent])) {
+            $seen[$parent] = true;
+            $result[] = $parent;
+            $parent = $this->parentCodes[$parent] ?? null;
+        }
+        return array_reverse($result);
+    }
+
+    public function ascendantCodesOrSelf($code): array
+    {
+        $result = $this->ascendantCodes($code);
+        $result[] = (string) $code;
+        return $result;
+    }
+
+    /**
+     * Get the labels of a code and of its ascendants as a single string.
+     */
+    public function ascendanceFromCode($code, string $separator = ' > '): string
+    {
+        $labels = [];
+        foreach ($this->ascendantCodesOrSelf($code) as $ascendantCode) {
+            $labels[] = $this->labelFromCode($ascendantCode) ?? $ascendantCode;
+        }
+        return implode($separator, $labels);
+    }
+
+    /**
+     * Get the codes as a nested tree of arrays with keys "code", "label" and
+     * "children".
+     */
+    public function tree(): array
+    {
+        $this->prepareTree();
+        return $this->treeBranch(null, 0);
+    }
+
+    /**
+     * Get the codes as a flat list of arrays with keys "code", "label" and
+     * "level", ordered like the tree.
+     */
+    public function flatTree(): array
+    {
+        $result = [];
+        $flatten = function (array $branch) use (&$flatten, &$result): void {
+            foreach ($branch as $data) {
+                $children = $data['children'];
+                unset($data['children']);
+                $result[] = $data;
+                $flatten($children);
+            }
+        };
+        $flatten($this->tree());
+        return $result;
+    }
+
+    /**
+     * Build recursively the children of a code. The level is limited in order
+     * to avoid an infinite loop when the hierarchy is broken in database.
+     */
+    protected function treeBranch(?string $code, int $level): array
+    {
+        if ($level > 100) {
+            return [];
+        }
+        $result = [];
+        foreach ($this->childrenCodes($code) as $childCode) {
+            $result[] = [
+                'code' => $childCode,
+                'label' => $this->labelFromCode($childCode) ?? $childCode,
+                'level' => $level,
+                'children' => $this->treeBranch($childCode, $level + 1),
             ];
         }
         return $result;

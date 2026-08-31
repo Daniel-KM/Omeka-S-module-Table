@@ -67,10 +67,10 @@ class Code extends \Table\Entity\Code implements \Doctrine\ORM\Proxy\Proxy
     public function __sleep()
     {
         if ($this->__isInitialized__) {
-            return ['__isInitialized__', 'id', 'table', 'code', 'label'];
+            return ['__isInitialized__', 'id', 'table', 'code', 'label', 'parent', 'children', 'position'];
         }
 
-        return ['__isInitialized__', 'id', 'table', 'code', 'label'];
+        return ['__isInitialized__', 'id', 'table', 'code', 'label', 'parent', 'children', 'position'];
     }
 
     /**
@@ -256,6 +256,61 @@ class Code extends \Table\Entity\Code implements \Doctrine\ORM\Proxy\Proxy
         $this->__initializer__ && $this->__initializer__->__invoke($this, 'getLabel', []);
 
         return parent::getLabel();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setParent(?\Table\Entity\Code $parent = NULL): \Table\Entity\Code
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setParent', [$parent]);
+
+        return parent::setParent($parent);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getParent(): ?\Table\Entity\Code
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getParent', []);
+
+        return parent::getParent();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getChildren()
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getChildren', []);
+
+        return parent::getChildren();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function setPosition(?int $position): \Table\Entity\Code
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'setPosition', [$position]);
+
+        return parent::setPosition($position);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getPosition(): ?int
+    {
+
+        $this->__initializer__ && $this->__initializer__->__invoke($this, 'getPosition', []);
+
+        return parent::getPosition();
     }
 
     /**

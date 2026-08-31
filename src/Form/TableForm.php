@@ -20,6 +20,10 @@ class TableForm extends Form implements TranslatorAwareInterface
 
     public function init(): void
     {
+        // The parent of a code is editable only when the table is a tree, so a
+        // flat table keeps a list of two columns.
+        $isTree = (bool) $this->getOption('is_tree');
+
         $this
             ->setAttribute('id', 'table-form')
             ->add([
@@ -61,6 +65,22 @@ class TableForm extends Form implements TranslatorAwareInterface
                 ],
             ])
             ->add([
+                'name' => 'o:is_tree',
+                'type' => CommonElement\OptionalRadio::class,
+                'options' => [
+                    'label' => 'Manage codes flat or as a tree', // @translate
+                    'value_options' => [
+                        '0' => 'Flat', // @translate
+                        '1' => 'Tree', // @translate
+                    ],
+                ],
+                'attributes' => [
+                    'id' => 'o-is-tree',
+                    'required' => false,
+                    'value' => '0',
+                ],
+            ])
+            ->add([
                 'name' => 'o:lang',
                 'type' => Element\Text::class,
                 'options' => [
@@ -97,11 +117,12 @@ class TableForm extends Form implements TranslatorAwareInterface
                 'name' => 'o:codes',
                 'type' => CommonElement\DataTextarea::class,
                 'options' => [
-                    'label' => 'List of code and label separated by "="', // @translate
-                    'data_options' => [
-                        'code' => null,
-                        'label' => null,
-                    ],
+                    'label' => $isTree
+                        ? 'List of code, label and parent code separated by "=". The order of the lines is the order of the codes.' // @translate
+                        : 'List of code and label separated by "="', // @translate
+                    'data_options' => $isTree
+                        ? ['code' => null, 'label' => null, 'parent' => null]
+                        : ['code' => null, 'label' => null],
                 ],
                 'attributes' => [
                     'id' => 'o-codes',
