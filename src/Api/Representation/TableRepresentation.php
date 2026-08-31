@@ -448,6 +448,23 @@ class TableRepresentation extends AbstractEntityRepresentation
     }
 
     /**
+     * Get the entities of the codes, ordered by position and code.
+     *
+     * Only the tree editor needs them, because a node is identified by the id
+     * of the code and not by the code itself, that may be duplicated.
+     *
+     * @return \Table\Entity\Code[]
+     */
+    public function codesEntities(): array
+    {
+        $result = [];
+        foreach ($this->resource->getCodes() as $codeEntity) {
+            $result[$codeEntity->getId()] = $codeEntity;
+        }
+        return $result;
+    }
+
+    /**
      * Get the total codes of the table.
      */
     public function codeCount(): int

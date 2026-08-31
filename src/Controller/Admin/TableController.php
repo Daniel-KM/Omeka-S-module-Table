@@ -4,7 +4,9 @@ namespace Table\Controller\Admin;
 
 use Common\Stdlib\PsrMessage;
 use Laminas\Mvc\Controller\AbstractActionController;
+use Laminas\View\Model\JsonModel;
 use Laminas\View\Model\ViewModel;
+use Omeka\Mvc\Exception\NotFoundException;
 use Omeka\Form\ConfirmForm;
 use Table\Api\Representation\TableRepresentation;
 use Table\Form\TableForm;
@@ -273,6 +275,164 @@ class TableController extends AbstractActionController
             $this->messenger()->addFormErrors($form);
         }
         return $this->redirect()->toRoute('admin/table', ['action' => 'browse'], ['query' => $this->params()->fromQuery()], true);
+    }
+
+    /**
+     * Get the codes of a tree table as a flat list of nodes for jstree.
+     *
+     * @see \Thesaurus\Controller\Admin\ThesaurusController::jstreeAction()
+     */
+    public function jstreeAction()
+    {
+        if (!$this->getRequest()->isXmlHttpRequest()) {
+            throw new NotFoundException();
+        }
+
+        $table = $this->getTableFromRoute();
+        if (!$table->isTree()) {
+            throw new NotFoundException();
+        }
+
+        return new JsonModel($this->jsFlatTree($table));
+    }
+
+    /**
+     * Display and update the tree of the codes of a table.
+     */
+    public function structureAction()
+    {
+        $table = $this->getTableFromRoute();
+
+        if (!$table->isTree()) {
+            $this->messenger()->addError(new PsrMessage(
+                'The table "{table}" is not a tree: enable the option to manage the codes as a tree first.', // @translate
+                ['table' => $table->slug()]
+            ));
+            return $this->redirect()->toUrl($table->adminUrl());
+        }
+
+        $form = null;
+        if ($table->userIsAllowed('update')) {
+            $form = $this->getForm(\Laminas\Form\Form::class)
+                ->setAttribute('id', 'table-tree-form');
+            if ($this->getRequest()->isPost()) {
+                $formData = $this->params()->fromPost();
+                $jstree = empty($formData['jstree']) ? null : json_decode($formData['jstree'], true);
+                $form->setData($formData);
+                if (!$form->isValid()) {
+                    $this->messenger()->addFormErrors($form);
+                } elseif (!is_array($jstree)) {
+                    $this->messenger()->addError('The structure sent by the browser is not valid.'); // @translate
+                } else {
+                    $this->updateTableStructure($table, $jstree);
+                    return $this->redirect()->toUrl($table->adminUrl('structure'));
+                }
+            }
+        }
+
+        return new ViewModel([
+            'table' => $table,
+            'resource' => $table,
+            'form' => $form,
+        ]);
+    }
+
+    /**
+     * Build the list of nodes of the tree, ordered by level and position.
+     */
+    protected function jsFlatTree(TableRepresentation $table): array
+    {
+        $ids = [];
+        foreach ($table->codesEntities() as $codeEntity) {
+            $ids[$codeEntity->getCode()] ??= $codeEntity->getId();
+        }
+
+        $result = [];
+        foreach ($table->flatTree() as $data) {
+            $parent = $table->parentCode($data['code']);
+            $result[] = [
+                'id' => (string) $ids[$data['code']],
+                'parent' => $parent === null ? '#' : (string) $ids[$parent],
+                'text' => $data['label'],
+                // The plugin "removenode" of the core reads and writes the key
+                // "data" of each node, so it must exist and be an object: an
+                // empty array is serialized as a json array by the browser and
+                // the flag "remove" set by the plugin would be lost.
+                'data' => (object) [],
+            ];
+        }
+        return $result;
+    }
+
+    /**
+     * Convert the flat data of jstree into the list of codes of the table.
+     *
+     * The nodes are ordered by the tree, so a parent is always before its
+     * children. Only the codes of the table are kept, so a node coming from
+     * another table or already removed is skipped.
+     *
+     * @return array List of codes with keys "code", "label" and "parent".
+     */
+    protected function jstreeToCodes(TableRepresentation $table, array $structure): array
+    {
+        $codesById = [];
+        foreach ($table->codesEntities() as $id => $codeEntity) {
+            $codesById[$id] = $codeEntity;
+        }
+
+        // A removed node removes its descendants, like the display does.
+        $removed = [];
+        foreach ($structure as $element) {
+            $id = empty($element['id']) ? null : (int) $element['id'];
+            if ($id && !empty($element['data']['remove'])) {
+                $removed[$id] = true;
+            }
+        }
+
+        $codes = [];
+        foreach ($structure as $element) {
+            $id = empty($element['id']) ? null : (int) $element['id'];
+            $codeEntity = $codesById[$id] ?? null;
+            if (!$codeEntity || isset($removed[$id])) {
+                continue;
+            }
+            $parentId = empty($element['parent']) || $element['parent'] === '#'
+                ? null
+                : (int) $element['parent'];
+            if ($parentId && isset($removed[$parentId])) {
+                $removed[$id] = true;
+                continue;
+            }
+            $parent = $parentId && $parentId !== $id ? ($codesById[$parentId] ?? null) : null;
+            $codes[] = [
+                'code' => $codeEntity->getCode(),
+                'label' => $codeEntity->getLabel(),
+                'parent' => $parent ? $parent->getCode() : null,
+            ];
+        }
+
+        return $codes;
+    }
+
+    /**
+     * Update the hierarchy of the codes of a table from the jstree data.
+     */
+    protected function updateTableStructure(TableRepresentation $table, array $structure): self
+    {
+        $codes = $this->jstreeToCodes($table, $structure);
+        $countRemoved = $table->codeCount() - count($codes);
+
+        $this->api()->update('tables', $table->id(), ['o:codes' => $codes], [], ['isPartial' => true]);
+
+        $this->messenger()->addSuccess('Structure successfully updated.'); // @translate
+        if ($countRemoved > 0) {
+            $this->messenger()->addWarning(new PsrMessage(
+                '{count} codes were removed, with their descendants.', // @translate
+                ['count' => $countRemoved]
+            ));
+        }
+
+        return $this;
     }
 
     /**

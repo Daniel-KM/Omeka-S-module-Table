@@ -23,6 +23,9 @@ $owner = $table->owner();
 
 <div id="page-actions">
     <?php if ($table->userIsAllowed('update')): ?>
+    <?php if ($table->isTree()): ?>
+    <?= $table->link($translate('Edit structure'), 'structure', ['class' => 'button']) ?>
+    <?php endif; ?>
     <?= $table->link($translate('Edit table'), 'edit', ['class' => 'button']) ?>
     <?php endif; ?>
 </div>
@@ -38,6 +41,8 @@ $owner = $table->owner();
             <dd class="value"><?= $owner ? $escape($owner->name()) : $translate('None') ?></dd>
             <dt><?= $translate('Slug') ?></dt>
             <dd class="value"><?= $escape($table->slug()) ?></dd>
+            <dt><?= $translate('Manage codes as a tree') ?></dt>
+            <dd class="value"><?= $escape($table->isTree() ? $translate('Yes') : $translate('No')) ?></dd>
             <dt><?= $translate('Manage multiple labels by code') ?></dt>
             <dd class="value"><?= $escape($table->isAssociative() ? $translate('No') : $translate('Yes')) ?></dd>
             <dt><?= $translate('Visibility') ?></dt>

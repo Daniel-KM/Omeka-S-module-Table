@@ -1,0 +1,62 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var \Table\Api\Representation\TableRepresentation $table
+ * @var \Table\Api\Representation\TableRepresentation $resource
+ * @var \Laminas\Form\Form|null $form
+ */
+
+$plugins = $this->getHelperPluginManager();
+$url = $plugins->get('url');
+$assetUrl = $plugins->get('assetUrl');
+$translate = $plugins->get('translate');
+$hyperlink = $plugins->get('hyperlink');
+$escapeAttr = $plugins->get('escapeHtmlAttr');
+
+$form ??= null;
+if ($form):
+    $form->prepare();
+endif;
+
+$this->headLink()
+    ->appendStylesheet($assetUrl('css/jstree.css', 'Omeka'))
+    ->appendStylesheet($assetUrl('css/table-admin.css', 'Table'));
+$this->headScript()
+    ->appendFile($assetUrl('vendor/jstree/jstree.min.js', 'Omeka'))
+    ->appendFile($assetUrl('js/jstree-plugins.js', 'Omeka'))
+    ->appendFile($assetUrl('js/table-admin.js', 'Table'), 'text/javascript', ['async' => 'async', 'defer' => 'defer'])
+;
+$this->htmlElement('body')->appendAttribute('class', 'table tree ' . ($form ? 'edit' : 'show'));
+?>
+
+<?= $this->pageTitle($table->displayTitle(), 1, $translate('Table')) ?>
+
+<?php if ($form): ?>
+
+<?= $this->form()->openTag($form) ?>
+<?= $this->formRow($form->get('form_csrf')) ?>
+
+<div id="page-actions">
+    <?= $hyperlink($translate('Cancel'), $table->adminUrl(), ['class' => 'button']) ?>
+    <button type="submit"><?= $translate('Save') ?></button>
+</div>
+
+<?php else: ?>
+
+<div id="page-actions">
+    <?= $hyperlink($translate('Show table'), $table->adminUrl(), ['class' => 'button']) ?>
+</div>
+
+<?php endif; ?>
+
+<div class="toolbar-actions">
+    <button id="tree-toggle-all" type="button" class="button" data-state="open" data-label-open="<?= $escapeAttr($translate('Open all')) ?>" data-label-close="<?= $escapeAttr($translate('Close all')) ?>"><?= $translate('Close all') ?></button>
+</div>
+
+<div id="jstree"
+    data-jstree-url="<?= $escapeAttr($url('admin/table-id', ['slug' => $table->slug(), 'action' => 'jstree'])) ?>">
+</div>
+
+<?php if ($form): ?>
+<?= $this->form()->closeTag() ?>
+<?php endif; ?>

@@ -1,0 +1,19 @@
+@media all {
+    body.table .toolbar-actions {
+        text-align: right;
+    }
+
+    /* The icon to remove a node uses the color of the links of the admin
+       theme, like the core does for its own trees. */
+    body.table .jstree-anchor i.jstree-icon.jstree-removenode-remove {
+        color: #a91919;
+        opacity: 1;
+    }
+    body.table .jstree-anchor i.jstree-icon.jstree-removenode-remove:hover {
+        color: #e11717;
+    }
+
+    body.table #jstree {
+        margin-top: 12px;
+    }
+}
