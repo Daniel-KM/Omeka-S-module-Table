@@ -39,6 +39,10 @@ $owner = $table->owner();
         <div class="value"><?= $table->isAssociative() ? $translate('No') : $translate('Yes') ?></div>
     </div>
     <div class="meta-group">
+        <h4><?= $translate('Manage codes as a tree') ?></h4>
+        <div class="value"><?= $table->isTree() ? $translate('Yes') : $translate('No') ?></div>
+    </div>
+    <div class="meta-group">
         <h4><?= $translate('Visibility') ?></h4>
         <div class="value"><?= $table->isPublic() ? $translate('Public') : $translate('Private') ?></div>
     </div>
