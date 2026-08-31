@@ -142,3 +142,28 @@ if (version_compare($oldVersion, '3.4.9', '<')) {
     );
     $messenger->addSuccess($message);
 }
+
+if (version_compare($oldVersion, '3.4.10', '<')) {
+    // Each statement is executed separately: a multi-statement query is not
+    // portable and fails when the emulation of prepares is disabled.
+    $sqls = [
+        'ALTER TABLE `tables` ADD `is_tree` tinyint(1) NOT NULL DEFAULT 0 AFTER `is_associative`;',
+        'ALTER TABLE `table_code` ADD `parent_id` int DEFAULT NULL AFTER `table_id`;',
+        'ALTER TABLE `table_code` ADD `position` int DEFAULT NULL AFTER `label`;',
+        'ALTER TABLE `table_code` ADD INDEX IDX_3DC37053727ACA70 (`parent_id`);',
+        'ALTER TABLE `table_code` ADD INDEX idx_table_parent (`table_id`, `parent_id`);',
+        'ALTER TABLE `table_code` ADD CONSTRAINT FK_3DC37053727ACA70 FOREIGN KEY (`parent_id`) REFERENCES `table_code` (`id`) ON DELETE CASCADE;',
+    ];
+    foreach ($sqls as $sql) {
+        try {
+            $connection->executeStatement($sql);
+        } catch (\Throwable $e) {
+            // Column, index or constraint already exists.
+        }
+    }
+
+    $message = new PsrMessage(
+        'A table can be a tree: set the option on the table, then define the parent of each code. Existing tables are unchanged and remain flat.' // @translate
+    );
+    $messenger->addSuccess($message);
+}
