@@ -140,7 +140,11 @@ class TableForm extends Form implements TranslatorAwareInterface
                     [
                         'name' => \Laminas\Filter\Callback::class,
                         'options' => [
-                            'callback' => [$this->apiAdapterTable, 'cleanListOfCodesAndLabels'],
+                            // The codes of a tree keep the order of the lines,
+                            // that is the order of the levels and the positions.
+                            'callback' => fn ($codes) => is_array($codes)
+                                ? $this->apiAdapterTable->cleanListOfCodesAndLabels($codes, $isTree)
+                                : $codes,
                         ],
                     ],
                 ],

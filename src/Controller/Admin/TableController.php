@@ -129,7 +129,9 @@ class TableController extends AbstractActionController
         $table = $this->getTableFromRoute();
 
         $data = $table->jsonSerialize();
-        $data['o:codes'] = $table->codesData();
+        $data['o:codes'] = $table->isTree()
+            ? $this->codesForTreeForm($table)
+            : $table->codesData();
 
         $isTree = $this->getRequest()->isPost()
             ? !empty($this->params()->fromPost('o:is_tree'))
@@ -275,6 +277,34 @@ class TableController extends AbstractActionController
             $this->messenger()->addFormErrors($form);
         }
         return $this->redirect()->toRoute('admin/table', ['action' => 'browse'], ['query' => $this->params()->fromQuery()], true);
+    }
+
+    /**
+     * Get the codes of a tree table for the text area of the form.
+     *
+     * The codes are ordered like the tree, so a parent is always displayed
+     * before its children, and only the keys of the form are kept: the position
+     * is rebuilt from the order of the lines.
+     */
+    protected function codesForTreeForm(TableRepresentation $table): array
+    {
+        // A code may have multiple labels, so the entities are grouped by code.
+        $entitiesByCode = [];
+        foreach ($table->codesEntities() as $codeEntity) {
+            $entitiesByCode[$codeEntity->getCode()][] = $codeEntity;
+        }
+
+        $result = [];
+        foreach ($table->flatTree() as $data) {
+            foreach ($entitiesByCode[$data['code']] ?? [] as $codeEntity) {
+                $result[] = [
+                    'code' => $codeEntity->getCode(),
+                    'label' => $codeEntity->getLabel(),
+                    'parent' => $table->parentCode($data['code']),
+                ];
+            }
+        }
+        return $result;
     }
 
     /**
