@@ -12,11 +12,16 @@ Each code can have multiple labels, for example for variants.
 A table has a single optional language, common to all its labels. To manage
 translations, create one table per language.
 
+A table can also be a simple tree: each code may have a parent code, so a light
+arborescence can be managed without creating resources. For a full [skos]
+thesaurus, with concepts as resources and semantic relations, use the module
+[Thesaurus] instead.
+
 It is a library useful to normalize data or to denormalize them. It can be used
 by some other modules or in themes:
 
-- [Advanced Resource Template] to display a select for literal data. Unlike [Custom Vocab]
-  or [Value Suggest], the data type should be literal.
+- [Advanced Resource Template] to display a select for literal data. Unlike
+  [Custom Vocab] or [Value Suggest], the data type should be literal.
 - [Advanced Search adapter for Solr] to normalize data to index and to search,
   in particular when it is not possible to have consistent data because some
   librarians want to fill languages, countries or other data as plain text and
@@ -42,6 +47,27 @@ Each table has a public/private flag. Private tables remain editable by users
 with the right permissions but are excluded from public API responses and from
 the default browse for users without `view-all`. Existing tables are public by
 default after upgrade.
+
+### Arborescence
+
+A table has an option to manage its codes as a tree. When it is set, each code
+may have a parent code, that must be a code of the same table. A code cannot be
+one of its own parents and a parent that does not exist is refused.
+
+The codes are edited in two ways:
+
+- In the form of the table, the text area contains a third column with the code
+  of the parent (`code = label = parent`). The order of the lines is the order
+  of the codes: a parent must be listed before its children.
+- In the page "Edit structure", available from the page of the table, the tree
+  is displayed as a jstree, so the codes can be moved with the mouse and removed
+  with the icon. The removal of a code removes its descendants.
+
+The arborescence is only a display and a selection helper: the value stored in a
+resource remains the code alone, so an existing flat table can become a tree
+without any change of the data. In the resource form and on render, the label
+of a code of a tree is displayed with its ascendance, for example
+`Europe > France > Bretagne`.
 
 ### Resource templates and data types
 
@@ -115,7 +141,8 @@ Just fill the form: set a unique name (the slug, a lower case string starting
 with a letter), a title, an optional language for the whole table, and fill
 the text area with a list of codes and labels, separated with a `=`, one pair
 by line. When the table is not associative, the same code can appear on
-multiple lines with different labels.
+multiple lines with different labels. When the table is a tree, a third value is
+the code of the parent.
 
 ### User Profile and config of themes
 
@@ -142,6 +169,9 @@ TODO
 - [x] Add an option to allow to use the same code for multiple values, for
       example for multiple labels or languages or a code with different
       meanings. The point is mainly the api representation.
+- [x] Manage a table as a tree of codes (option "is tree", parent of each code).
+- [x] Add a jstree editor for the trees, like the structure page of the module
+      [Thesaurus].
 - [ ] Use js [datatables] (or see packagist/github) or use direct edition (see
       module Group).
 - [ ] Provide common tables by default (languages, countries, unimarc). The
@@ -216,10 +246,12 @@ Initially created for the digital library [Numistral].
 [Value Suggest]: https://omeka.org/s/modules/ValueSuggest
 [Common]: https://gitlab.com/Daniel-KM/Omeka-S-module-Common
 [installing a module]: https://omeka.org/s/docs/user-manual/modules
-[Table.zip]: https://github.com/Daniel-KM/Omeka-S-module-Table/releases
+[Table.zip]: https://gitlab.com/Daniel-KM/Omeka-S-module-Table/-/releases
 [datatables]: https://datatables.net
 [module issues]: https://gitlab.com/Daniel-KM/Omeka-S-module-Table/issues
 [CeCILL v2.1]: https://www.cecill.info/licences/Licence_CeCILL_V2.1-en.html
+[Thesaurus]: https://gitlab.com/Daniel-KM/Omeka-S-module-Thesaurus
+[skos]: https://www.w3.org/TR/skos-reference/
 [GNU/GPL]: https://www.gnu.org/licenses/gpl-3.0.html
 [FSF]: https://www.fsf.org
 [OSI]: http://opensource.org
