@@ -215,6 +215,14 @@ class Module extends AbstractModule
             'service.registered_names',
             [$this, 'registerTableDataTypeNames']
         );
+        // The tables are cached for the data types.
+        foreach (['api.create.post', 'api.update.post', 'api.delete.post'] as $eventName) {
+            $sharedEventManager->attach(
+                \Table\Api\Adapter\TableAdapter::class,
+                $eventName,
+                [\Table\DataType\Table::class, 'resetCache']
+            );
+        }
         $sharedEventManager->attach(
             \Table\Entity\Table::class,
             'entity.remove.pre',

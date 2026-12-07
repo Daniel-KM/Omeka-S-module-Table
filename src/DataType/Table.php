@@ -26,6 +26,66 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
 
     protected ?TableRepresentation $canonical = null;
 
+    /**
+     * Options of the select, built once for the form and the annotations.
+     */
+    protected ?array $formOptions = null;
+
+    /**
+     * Tables by language, null when the language has no sibling table.
+     *
+     * @var array
+     */
+    protected array $siblings = [];
+
+    /**
+     * All the tables by slug, read once for all the data types.
+     *
+     * @var \Table\Api\Representation\TableRepresentation[]|null
+     */
+    protected static ?array $tables = null;
+
+    /**
+     * Reset the tables read, for example after a change of a table.
+     */
+    public static function resetCache(): void
+    {
+        self::$tables = null;
+    }
+
+    /**
+     * Get all the tables by slug.
+     *
+     * @return \Table\Api\Representation\TableRepresentation[]
+     */
+    public static function tables(ApiManager $api): array
+    {
+        if (self::$tables === null) {
+            self::$tables = [];
+            foreach ($api->search('tables')->getContent() as $table) {
+                self::$tables[$table->slug()] = $table;
+            }
+        }
+        return self::$tables;
+    }
+
+    /**
+     * Get the table whose slug is the base, else the first table of the base.
+     */
+    public static function tableForBase(ApiManager $api, string $base): ?TableRepresentation
+    {
+        $tables = self::tables($api);
+        if (isset($tables[$base])) {
+            return $tables[$base];
+        }
+        foreach ($tables as $table) {
+            if ($table->baseSlug() === $base) {
+                return $table;
+            }
+        }
+        return null;
+    }
+
     public function __construct(string $base, ApiManager $api)
     {
         $this->base = $base;
@@ -55,10 +115,12 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
 
     public function form(PhpRenderer $view)
     {
-        $canonical = $this->canonical();
-        $codes = $canonical ? $this->valueOptions($canonical) : [];
+        if ($this->formOptions === null) {
+            $canonical = $this->canonical();
+            $this->formOptions = $canonical ? $this->valueOptions($canonical) : [];
+        }
         $select = (new \Laminas\Form\Element\Select('table'))
-            ->setValueOptions($codes)
+            ->setValueOptions($this->formOptions)
             ->setEmptyOption('');
         $select
             ->setAttribute('data-value-key', '@value')
@@ -136,13 +198,7 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
     {
         $table = null;
         if ($view !== null) {
-            foreach ($this->resolveLangCandidates($view) as $lang) {
-                $sibling = $this->api->search('tables', ['slug' => $this->base . '-' . $lang, 'limit' => 1])->getContent();
-                if ($sibling) {
-                    $table = reset($sibling);
-                    break;
-                }
-            }
+            $table = $this->sibling($view);
         }
         $table ??= $this->canonical();
         if (!$table) {
@@ -218,20 +274,26 @@ class Table extends AbstractDataType implements ValueAnnotatingInterface
 
     protected function canonical(): ?TableRepresentation
     {
-        if ($this->canonical !== null) {
-            return $this->canonical;
-        }
-        // Prefer the table whose slug equals the base.
-        $exact = $this->api->search('tables', ['slug' => $this->base, 'limit' => 1])->getContent();
-        if ($exact) {
-            return $this->canonical = reset($exact);
-        }
-        // Fallback: first table whose baseSlug matches.
-        foreach ($this->api->search('tables')->getContent() as $t) {
-            if ($t->baseSlug() === $this->base) {
-                return $this->canonical = $t;
+        return $this->canonical ??= self::tableForBase($this->api, $this->base);
+    }
+
+    /**
+     * Get the sibling table of the language of the view, if any.
+     */
+    protected function sibling(PhpRenderer $view): ?TableRepresentation
+    {
+        $candidates = $this->resolveLangCandidates($view);
+        $key = implode('|', $candidates);
+        if (!array_key_exists($key, $this->siblings)) {
+            $tables = self::tables($this->api);
+            $this->siblings[$key] = null;
+            foreach ($candidates as $lang) {
+                if (isset($tables[$this->base . '-' . $lang])) {
+                    $this->siblings[$key] = $tables[$this->base . '-' . $lang];
+                    break;
+                }
             }
         }
-        return null;
+        return $this->siblings[$key];
     }
 }

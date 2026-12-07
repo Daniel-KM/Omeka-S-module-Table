@@ -13,19 +13,8 @@ class TableFactory implements AbstractFactoryInterface
         if (!preg_match('/^table:([a-z0-9_-]+)$/', $requestedName, $matches)) {
             return false;
         }
-        $base = $matches[1];
-        $api = $services->get('Omeka\ApiManager');
-        // Match by exact slug.
-        if ($api->search('tables', ['slug' => $base, 'limit' => 1])->getTotalResults()) {
-            return true;
-        }
-        // Or by base slug among siblings.
-        foreach ($api->search('tables')->getContent() as $t) {
-            if ($t->baseSlug() === $base) {
-                return true;
-            }
-        }
-        return false;
+        // Match by exact slug, or by base slug among siblings.
+        return Table::tableForBase($services->get('Omeka\ApiManager'), $matches[1]) !== null;
     }
 
     public function __invoke(ContainerInterface $services, $requestedName, ?array $options = null)
