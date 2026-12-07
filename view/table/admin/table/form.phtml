@@ -21,9 +21,24 @@ $isPublic = isset($table) ? $table->isPublic() : true;
 
 <?= $this->form()->openTag($form) ?>
 
+<?= $this->sectionNav([
+    'table-settings' => $translate('Settings'),
+    'table-codes' => $translate('List'),
+], "view.$action.section_nav", $table ?? null) ?>
+
 <?php $this->trigger("view.$action.form.before", ['form' => $form]); ?>
 
-<?= $this->formCollection($form) ?>
+<fieldset id="table-settings" class="section active" aria-labelledby="table-settings-label">
+    <?php foreach ($form->getElements() as $element):
+        if ($element->getName() !== 'o:codes'):
+            echo $this->formRow($element);
+        endif;
+    endforeach; ?>
+</fieldset>
+
+<fieldset id="table-codes" class="section" aria-labelledby="table-codes-label">
+    <?= $this->formRow($form->get('o:codes')) ?>
+</fieldset>
 
 <div id="page-actions">
     <?php if ($isPublic): ?>
