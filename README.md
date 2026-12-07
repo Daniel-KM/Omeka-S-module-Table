@@ -56,9 +56,10 @@ one of its own parents and a parent that does not exist is refused.
 
 The codes are edited in two ways:
 
-- In the form of the table, the text area contains a third column with the code
-  of the parent (`code = label = parent`). The order of the lines is the order
-  of the codes: a parent must be listed before its children.
+- In the tab "List" of the form of the table, each row has a third column with
+  the code of the parent, and the text area of the batch mode a third value
+  (`code = label = parent`). The order of the rows is the order of the codes: a
+  parent must be listed before its children.
 - In the page "Edit structure", available from the page of the table, the tree
   is displayed as a jstree, so the codes can be moved with the mouse and removed
   with the icon. The removal of a code removes its descendants.
@@ -137,12 +138,20 @@ vendor/bin/phpunit -c modules/Table/phpunit.xml --testdox
 Usage
 -----
 
-Just fill the form: set a unique name (the slug, a lower case string starting
-with a letter), a title, an optional language for the whole table, and fill
-the text area with a list of codes and labels, separated with a `=`, one pair
-by line. When the table is not associative, the same code can appear on
-multiple lines with different labels. When the table is a tree, a third value is
-the code of the parent.
+The form of a table has two tabs:
+
+- Settings: a unique name (the slug, a lower case string starting with a
+  letter), a title, an optional language for the whole table, the options and
+  the source.
+- List: the codes and their labels, edited one by row, with a button to add a
+  code and an icon to remove one. The button "Batch edit" displays a text area
+  with all the codes, one by line, the code and the label separated with a `=`,
+  for example to copy-paste a long list; the rows are rebuilt when the batch
+  mode is closed. Without javascript, only the text area is displayed.
+
+When the table is not associative, the same code can appear on multiple lines
+with different labels. When the table is a tree, a third value is the code of
+the parent.
 
 ### User Profile and config of themes
 
@@ -172,8 +181,8 @@ TODO
 - [x] Manage a table as a tree of codes (option "is tree", parent of each code).
 - [x] Add a jstree editor for the trees, like the structure page of the module
       [Thesaurus].
-- [ ] Use js [datatables] (or see packagist/github) or use direct edition (see
-      module Group).
+- [x] Use js [datatables] (or see packagist/github) or use direct edition (see
+      module Group or Internationalisation).
 - [ ] Provide common tables by default (languages, countries, unimarc). The
       module [Value Suggest] already include them, but hard to translate by site.
 - [x] Finalize integration in resource template (each table is exposed as a
