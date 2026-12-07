@@ -4,8 +4,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-31 00:00+0000\n"
-"PO-Revision-Date: 2026-08-31 00:00+0000\n"
+"POT-Creation-Date: 2026-12-07 00:00+0000\n"
+"PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: Daniel Berthereau <Daniel.fr@Berthereau.net>\n"
 "Language-Team: French <kde-i18n-doc@kde.org>\n"
 "Language: fr\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.6\n"
 
-#: data/scripts/upgrade.php:29 Module.php:339
+#: data/scripts/upgrade.php:29 Module.php:347
 #, php-format
 msgid "The module %1$s should be upgraded to version %2$s or later."
 msgstr "Le module %1$s doit être mis à niveau à la version %2$s ou ultérieure."
@@ -24,7 +24,7 @@ msgstr "Le module %1$s doit être mis à niveau à la version %2$s ou ultérieur
 msgid "Missing requirement. Unable to upgrade."
 msgstr "Pré-requis absent. Impossible de mettre à jour."
 
-#: src/DataType/Table.php:66
+#: src/DataType/Table.php:128
 msgid "Select a value…"
 msgstr "Choisir une valeur…"
 
@@ -57,16 +57,48 @@ msgstr "Êtes-vous sûr de vouloir supprimer les tables sélectionnées ?"
 #: view/table/admin/table/browse.phtml:148
 #: view/table/admin/table/browse.phtml:168
 #, php-format
-msgid "%1$s: this action will permanently delete %2$s tables and cannot be undone."
-msgstr "%1$s : cette action supprimera définitivement les %2$s tables et ne pourra pas être annulée."
+msgid ""
+"%1$s: this action will permanently delete %2$s tables and cannot be undone."
+msgstr ""
+"%1$s : cette action supprimera définitivement les %2$s tables et ne pourra "
+"pas être annulée."
 
 #: view/table/admin/table/browse.phtml:166
-msgid "Are you sure you would like to delete all tables on all pages of this result?"
+msgid ""
+"Are you sure you would like to delete all tables on all pages of this result?"
 msgstr "Êtes-vous sûr de vouloir supprimer toutes les tables du résultat ?"
 
 #: view/table/admin/table/browse.phtml:209
 msgid "Omeka could not find any tables."
 msgstr "Omeka ne trouve pas de table."
+
+#: view/table/admin/table/form.phtml:29
+msgid "List"
+msgstr "Liste"
+
+#: view/table/admin/table/form.phtml:45
+msgid "Add a code"
+msgstr "Ajouter un code"
+
+#: view/table/admin/table/form.phtml:46
+msgid "Batch edit"
+msgstr "Modifier en lot"
+
+#: view/table/admin/table/form.phtml:53 view/table/admin/table/form.phtml:63
+msgid "Parent code"
+msgstr "Code parent"
+
+#: view/table/admin/table/form.phtml:54
+msgid "Actions"
+msgstr "Actions"
+
+#: view/table/admin/table/form.phtml:68
+msgid "code = label"
+msgstr "code = libellé"
+
+#: view/table/admin/table/form.phtml:69
+msgid "code = label = parent code"
+msgstr "code = libellé = code parent"
 
 #: view/table/admin/table/show-details.phtml:38
 #: view/table/admin/table/show.phtml:46
@@ -112,31 +144,60 @@ msgstr "Tout fermer"
 
 #: data/scripts/upgrade.php:82
 msgid "It is now possible to create table with multiple labels for one code."
-msgstr "Il est désormais possible de créer une table avec plusieurs libellés par code."
+msgstr ""
+"Il est désormais possible de créer une table avec plusieurs libellés par "
+"code."
 
 #: data/scripts/upgrade.php:87
-msgid "It is now possible to set a language to labels. When set, all labels should have a different language."
-msgstr "Il est désormais possible d’ajouter des langues aux libellés. Lorsque c’est le cas, tous les libellés doivent avoir des langues différentes."
+msgid ""
+"It is now possible to set a language to labels. When set, all labels should "
+"have a different language."
+msgstr ""
+"Il est désormais possible d’ajouter des langues aux libellés. Lorsque c’est "
+"le cas, tous les libellés doivent avoir des langues différentes."
 
 #: data/scripts/upgrade.php:92
-msgid "The api output did not change for associative tables, but is different for tables with multiple labels. Check your code if needed."
-msgstr "La sortie de l’api n’a pas changé pour les tables associatives, mais est différente pour les tables avec plusieurs labels par code. Vérifiez votre code si besoin."
+msgid ""
+"The api output did not change for associative tables, but is different for "
+"tables with multiple labels. Check your code if needed."
+msgstr ""
+"La sortie de l’api n’a pas changé pour les tables associatives, mais est "
+"différente pour les tables avec plusieurs labels par code. Vérifiez votre "
+"code si besoin."
 
 #: data/scripts/upgrade.php:119
-msgid "The language is no longer set on each code: use the language of the table instead."
-msgstr "La langue n’est plus gérée sur chaque code : utiliser la langue de la table à la place."
+msgid ""
+"The language is no longer set on each code: use the language of the table "
+"instead."
+msgstr ""
+"La langue n’est plus gérée sur chaque code : utiliser la langue de la table "
+"à la place."
 
 #: data/scripts/upgrade.php:136
 msgid "Tables have a visibility flag: existing tables are public by default."
-msgstr "Les tables ont désormais une visibilité. Les tables existantes sont publiques."
+msgstr ""
+"Les tables ont désormais une visibilité. Les tables existantes sont "
+"publiques."
 
 #: data/scripts/upgrade.php:141
-msgid "Tables are now data types and can be used as property values. Update your resource templates to use them. The code is stored and displayed as label with the locale of the site."
-msgstr "Les tables sont désormais des types de données qui peuvent être utilisées comme des valeurs de propriétés. Mettez à jour vos modèles pour les utiliser. Le code est enregistré et affiché en tant que label selon la langue du site."
+msgid ""
+"Tables are now data types and can be used as property values. Update your "
+"resource templates to use them. The code is stored and displayed as label "
+"with the locale of the site."
+msgstr ""
+"Les tables sont désormais des types de données qui peuvent être utilisées "
+"comme des valeurs de propriétés. Mettez à jour vos modèles pour les "
+"utiliser. Le code est enregistré et affiché en tant que label selon la "
+"langue du site."
 
 #: data/scripts/upgrade.php:166
-msgid "A table can be a tree: set the option on the table, then define the parent of each code. Existing tables are unchanged and remain flat."
-msgstr "Une table peut être structurée en arborescence : activez l’option sur la table, puis définissez le parent de chaque code. Les tables existantes ne sont pas modifiées et restent plates."
+msgid ""
+"A table can be a tree: set the option on the table, then define the parent "
+"of each code. Existing tables are unchanged and remain flat."
+msgstr ""
+"Une table peut être structurée en arborescence : activez l’option sur la "
+"table, puis définissez le parent de chaque code. Les tables existantes ne "
+"sont pas modifiées et restent plates."
 
 #: src/Form/TableForm.php:71
 msgid "Manage codes flat or as a tree"
@@ -155,8 +216,12 @@ msgid "Source (generally a url)"
 msgstr "Source (généralement une url)"
 
 #: src/Form/TableForm.php:121
-msgid "List of code, label and parent code separated by \"=\". The order of the lines is the order of the codes."
-msgstr "Liste de code, libellé et code parent séparés par « = ». L’ordre des lignes correspond à l’ordre des codes."
+msgid ""
+"List of code, label and parent code separated by \"=\". The order of the "
+"lines is the order of the codes."
+msgstr ""
+"Liste de code, libellé et code parent séparés par « = ». L’ordre des lignes "
+"correspond à l’ordre des codes."
 
 #: src/Form/TableForm.php:122
 msgid "List of code and label separated by \"=\""
@@ -203,8 +268,12 @@ msgid "The slug \"{slug}\" is already taken."
 msgstr "Le nom « {slug} » est déjà utilisé."
 
 #: src/Api/Adapter/TableAdapter.php:562
-msgid "The php extension \"intl\" is not installed, so transliteration to ascii is not managed."
-msgstr "L’extension php « intl » n’est pas installé et la translittération vers l’ascii ne peut pas être gérée."
+msgid ""
+"The php extension \"intl\" is not installed, so transliteration to ascii is "
+"not managed."
+msgstr ""
+"L’extension php « intl » n’est pas installé et la translittération vers "
+"l’ascii ne peut pas être gérée."
 
 #: src/Controller/Admin/TableController.php:107
 msgid "Table successfully created. {link}Add another table?{link_end}"
@@ -235,12 +304,20 @@ msgid "Invalid batch query."
 msgstr "Requête en lot incorrecte."
 
 #: src/Controller/Admin/TableController.php:264
-msgid "Deleting tables started in background (job {link_job}#{job_id}{link_end}, {link_log}logs{link_end})."
-msgstr "Suppression des tables lancée en arrière plan (tâche {link_job}#{job_id}{link_end}, {link_log}journaux{link_end})."
+msgid ""
+"Deleting tables started in background (job {link_job}#{job_id}{link_end}, "
+"{link_log}logs{link_end})."
+msgstr ""
+"Suppression des tables lancée en arrière plan (tâche {link_job}#{job_id}"
+"{link_end}, {link_log}journaux{link_end})."
 
 #: src/Controller/Admin/TableController.php:338
-msgid "The table \"{table}\" is not a tree: enable the option to manage the codes as a tree first."
-msgstr "La table « {table} » n'est pas une arborescence : activez d’abord l’option pour gérer les codes en arborescence."
+msgid ""
+"The table \"{table}\" is not a tree: enable the option to manage the codes "
+"as a tree first."
+msgstr ""
+"La table « {table} » n’est pas une arborescence : activez d’abord l’option "
+"pour gérer les codes en arborescence."
 
 #: src/Controller/Admin/TableController.php:355
 msgid "The structure sent by the browser is not valid."
@@ -258,17 +335,26 @@ msgstr "{count} codes ont été supprimés avec leurs descendants."
 msgid "Code count"
 msgstr "Nombre de codes"
 
-#~ msgid "Some codes are not unique once transliterated or languages are not unique by codes or some codes have languages and some none."
-#~ msgstr "Certains codes ne sont pas uniques après translittération ou les langues ne sont pas uniques par code ou certains codes ont des langues et d’autres non."
+#~ msgid ""
+#~ "Some codes are not unique once transliterated or languages are not unique "
+#~ "by codes or some codes have languages and some none."
+#~ msgstr ""
+#~ "Certains codes ne sont pas uniques après translittération ou les langues "
+#~ "ne sont pas uniques par code ou certains codes ont des langues et "
+#~ "d’autres non."
 
 #~ msgid "Lang"
 #~ msgstr "Langue"
 
 #~ msgid "Some labels have not a unique language once transliterated: {list}."
-#~ msgstr "Certains libellés n’ont pas une langue unique après translittération : {list}."
+#~ msgstr ""
+#~ "Certains libellés n’ont pas une langue unique après translittération : "
+#~ "{list}."
 
 #~ msgid "A table cannot mix codes with languages and codes without languages."
-#~ msgstr "Une table ne peut pas mélanger des codes avec langues et des codes sans langues."
+#~ msgstr ""
+#~ "Une table ne peut pas mélanger des codes avec langues et des codes sans "
+#~ "langues."
 
 #~ msgid "Add another table?"
 #~ msgstr "Ajouter une autre table ?"
@@ -284,16 +370,25 @@ msgstr "Nombre de codes"
 #~ msgid "This module has resources that cannot be installed."
 #~ msgstr "Ce module a des ressources qui ne peuvent pas être installées."
 
-#~ msgid "This module cannot install its tables, because they exist already. Try to remove them first."
-#~ msgstr "Ce module ne peut pas installer ses tables car elles existent déjà. Essayez de les supprimer manuellement."
+#~ msgid ""
+#~ "This module cannot install its tables, because they exist already. Try to "
+#~ "remove them first."
+#~ msgstr ""
+#~ "Ce module ne peut pas installer ses tables car elles existent déjà. "
+#~ "Essayez de les supprimer manuellement."
 
 #, php-format
 #~ msgid "The module removed tables \"%s\" from a previous broken install."
-#~ msgstr "Le module a supprimé les tables \"%s\" depuis une installation échouée."
+#~ msgstr ""
+#~ "Le module a supprimé les tables \"%s\" depuis une installation échouée."
 
 #, php-format
-#~ msgid "The module \"%s\" was automatically deactivated because the dependencies are unavailable."
-#~ msgstr "Le module  %s » a été automatiquement désactivé car ses dépendances ne sont plus disponibles."
+#~ msgid ""
+#~ "The module \"%s\" was automatically deactivated because the dependencies "
+#~ "are unavailable."
+#~ msgstr ""
+#~ "Le module  %s » a été automatiquement désactivé car ses dépendances ne "
+#~ "sont plus disponibles."
 
 #~ msgid "[No owner]"
 #~ msgstr "[Pas de propriétaire]"
@@ -305,11 +400,19 @@ msgstr "Nombre de codes"
 #~ msgid "Tables  successfully deleted"
 #~ msgstr "Tables supprimées avec succès"
 
-#~ msgid "Logging is not active. You should enable it in the file config/local.config.php: `'log' => true`."
-#~ msgstr "Les journaux ne sont pas activés. Vous devez les activer dans le fichier config/local.config.php : `'log' => true`."
+#~ msgid ""
+#~ "Logging is not active. You should enable it in the file config/"
+#~ "local.config.php: `'log' => true`."
+#~ msgstr ""
+#~ "Les journaux ne sont pas activés. Vous devez les activer dans le fichier "
+#~ "config/local.config.php : `'log' => true`."
 
-#~ msgid "You may need to update config/local.config.php to update your log settings."
-#~ msgstr "Il peut être nécessaire de mettre à jour le fichier config/local.config.php pour les paramètres des journaux."
+#~ msgid ""
+#~ "You may need to update config/local.config.php to update your log "
+#~ "settings."
+#~ msgstr ""
+#~ "Il peut être nécessaire de mettre à jour le fichier config/"
+#~ "local.config.php pour les paramètres des journaux."
 
 #, php-format
 #~ msgid "See examples of config in the %sreadme%s."
@@ -428,8 +531,12 @@ msgstr "Nombre de codes"
 #~ msgid "Not in untranslated message"
 #~ msgstr "Absent du message non traduit"
 
-#~ msgid "The logger is currently disabled for database. Check config/local.config.php."
-#~ msgstr "Le journal en base de données est actuellement désactivé. Vérifier config/local.config.php."
+#~ msgid ""
+#~ "The logger is currently disabled for database. Check config/"
+#~ "local.config.php."
+#~ msgstr ""
+#~ "Le journal en base de données est actuellement désactivé. Vérifier config/"
+#~ "local.config.php."
 
 #~ msgid "log"
 #~ msgstr "journal"
@@ -437,8 +544,12 @@ msgstr "Nombre de codes"
 #~ msgid "An error occured during deletion of logs"
 #~ msgstr "Une erreur est survenue lors de la suppression des journaux"
 
-#~ msgid "Deleting logs in background (<a href=\"{job_url}\">job #{job_id}</a>). This may take a while."
-#~ msgstr "Suppression des journaux en arrière-plan (<a href=\"{job_url}\">tâche #{job_id}</a>). Cela peut prendre un moment."
+#~ msgid ""
+#~ "Deleting logs in background (<a href=\"{job_url}\">job #{job_id}</a>). "
+#~ "This may take a while."
+#~ msgstr ""
+#~ "Suppression des journaux en arrière-plan (<a href=\"{job_url}\">tâche "
+#~ "#{job_id}</a>). Cela peut prendre un moment."
 
 #~ msgid "emergency"
 #~ msgstr "urgence"
@@ -462,10 +573,14 @@ msgstr "Nombre de codes"
 #~ msgstr "débogage"
 
 #~ msgid "[Omeka S] Database logging disabled: wrong config."
-#~ msgstr "[Omeka S] Enregistrement des journaux en base de données désactivée : erreur de configuration."
+#~ msgstr ""
+#~ "[Omeka S] Enregistrement des journaux en base de données désactivée : "
+#~ "erreur de configuration."
 
 #~ msgid "[Omeka S] File logging disabled: not writeable."
-#~ msgstr "[Omeka S] Enregistrement des journaux dans le fichier désactivée : permission refusée pour écrire dans le fichier."
+#~ msgstr ""
+#~ "[Omeka S] Enregistrement des journaux dans le fichier désactivée : "
+#~ "permission refusée pour écrire dans le fichier."
 
 #~ msgid "default"
 #~ msgstr "défaut"

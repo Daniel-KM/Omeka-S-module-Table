@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-31 00:00+0000\n"
+"POT-Creation-Date: 2026-12-07 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: data/scripts/upgrade.php:29 Module.php:339
+#: data/scripts/upgrade.php:29 Module.php:347
 #, php-format
 msgid "The module %1$s should be upgraded to version %2$s or later."
 msgstr ""
@@ -26,7 +26,7 @@ msgstr ""
 msgid "Missing requirement. Unable to upgrade."
 msgstr ""
 
-#: src/DataType/Table.php:66
+#: src/DataType/Table.php:128
 msgid "Select a value…"
 msgstr ""
 
@@ -70,6 +70,34 @@ msgstr ""
 
 #: view/table/admin/table/browse.phtml:209
 msgid "Omeka could not find any tables."
+msgstr ""
+
+#: view/table/admin/table/form.phtml:29
+msgid "List"
+msgstr ""
+
+#: view/table/admin/table/form.phtml:45
+msgid "Add a code"
+msgstr ""
+
+#: view/table/admin/table/form.phtml:46
+msgid "Batch edit"
+msgstr ""
+
+#: view/table/admin/table/form.phtml:53 view/table/admin/table/form.phtml:63
+msgid "Parent code"
+msgstr ""
+
+#: view/table/admin/table/form.phtml:54
+msgid "Actions"
+msgstr ""
+
+#: view/table/admin/table/form.phtml:68
+msgid "code = label"
+msgstr ""
+
+#: view/table/admin/table/form.phtml:69
+msgid "code = label = parent code"
 msgstr ""
 
 #: view/table/admin/table/show-details.phtml:38
