@@ -4,7 +4,7 @@
  * Adapted from the structure page of the module Thesaurus.
  */
 
-$(document).ready(function() {
+$(function() {
 
     const tree = $('#jstree');
     if (!tree.length || !tree.jstree) return;
