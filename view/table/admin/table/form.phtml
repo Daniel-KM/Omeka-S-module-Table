@@ -16,6 +16,9 @@ $hyperlink = $plugins->get('hyperlink');
 
 $form->prepare();
 
+$this->headScript()
+    ->appendFile($this->assetUrl('js/table-codes.js', 'Table'), 'text/javascript', ['defer' => 'defer']);
+
 $isPublic = isset($table) ? $table->isPublic() : true;
 ?>
 
@@ -37,7 +40,33 @@ $isPublic = isset($table) ? $table->isPublic() : true;
 </fieldset>
 
 <fieldset id="table-codes" class="section" aria-labelledby="table-codes-label">
-    <?= $this->formRow($form->get('o:codes')) ?>
+    <?php // Without js, only the textarea is displayed. ?>
+    <div class="table-codes-tools" hidden>
+        <button type="button" class="button table-codes-add"><?= $escape($translate('Add a code')) ?></button>
+        <button type="button" class="button table-codes-batch-toggle" aria-pressed="false" aria-controls="o-codes_field"><?= $escape($translate('Batch edit')) ?></button>
+    </div>
+    <table class="table-codes-rows" hidden>
+        <thead>
+            <tr>
+                <th><?= $escape($translate('Code')) ?></th>
+                <th><?= $escape($translate('Label')) ?></th>
+                <th class="table-codes-parent"><?= $escape($translate('Parent code')) ?></th>
+                <th class="table-codes-actions"><span class="sr-only"><?= $escape($translate('Actions')) ?></span></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <template id="table-codes-row">
+        <tr>
+            <td><input type="text" class="table-codes-code" aria-label="<?= $escape($translate('Code')) ?>"></td>
+            <td><input type="text" class="table-codes-label" aria-label="<?= $escape($translate('Label')) ?>"></td>
+            <td class="table-codes-parent"><input type="text" class="table-codes-parent-code" aria-label="<?= $escape($translate('Parent code')) ?>"></td>
+            <td class="table-codes-actions"><button type="button" class="o-icon-delete table-codes-remove" title="<?= $escape($translate('Remove')) ?>" aria-label="<?= $escape($translate('Remove')) ?>"></button></td>
+        </tr>
+    </template>
+    <?= $this->formRow($form->get('o:codes')
+        ->setAttribute('data-placeholder-flat', $translate('code = label'))
+        ->setAttribute('data-placeholder-tree', $translate('code = label = parent code'))) ?>
 </fieldset>
 
 <div id="page-actions">

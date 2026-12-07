@@ -9,3 +9,54 @@
         content:"\f0ce"; /* fas fa-table */
     }
 }
+
+@media screen {
+    .table-codes-tools {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5em;
+        margin-bottom: 1em;
+    }
+    .table-codes-tools[hidden] {
+        display: none;
+    }
+    .table-codes-rows {
+        width: 100%;
+        table-layout: fixed;
+    }
+    .table-codes-rows th,
+    .table-codes-rows td {
+        vertical-align: middle;
+    }
+    .table-codes-rows input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .table-codes-rows .table-codes-actions {
+        width: 3em;
+        text-align: center;
+    }
+    /* In batch mode, the placeholder of the textarea replaces the label. */
+    #table-codes .table-codes-batch .field-meta {
+        display: none;
+    }
+    #table-codes .table-codes-batch .inputs {
+        width: 100%;
+    }
+    .table-codes-rows .table-codes-remove::before {
+        font-family: "Font Awesome 5 Free";
+        font-weight: 900;
+        content: "\f2ed";
+    }
+    .table-codes-rows .table-codes-remove {
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: none;
+        color: #a91919;
+        cursor: pointer;
+        line-height: 1;
+    }
+}
