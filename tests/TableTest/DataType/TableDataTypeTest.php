@@ -76,4 +76,73 @@ class TableDataTypeTest extends AbstractHttpControllerTestCase
         $this->assertFalse($dataType->isValid(['@value' => 'xxx']));
         $this->assertFalse($dataType->isValid(['@value' => '']));
     }
+
+    public function testLabelsAreReadWithoutQueryByValue(): void
+    {
+        $this->createTable([
+            'o:slug' => 'zzlang',
+            'o:title' => 'Zz languages',
+            'o:lang' => 'en',
+            'o:is_associative' => true,
+            'o:codes' => [['code' => 'fr', 'label' => 'French'], ['code' => 'de', 'label' => 'German']],
+        ]);
+        $this->createTable([
+            'o:slug' => 'zzlang-fr',
+            'o:title' => 'Zz langues',
+            'o:lang' => 'fr',
+            'o:is_associative' => true,
+            'o:codes' => [['code' => 'fr', 'label' => 'Français'], ['code' => 'de', 'label' => 'Allemand']],
+        ]);
+
+        $services = $this->getServiceLocator();
+        // The language of the interface is French.
+        $dataType = new class('zzlang', $this->api()) extends \Table\DataType\Table {
+            protected function resolveLangCandidates(\Laminas\View\Renderer\PhpRenderer $view): array
+            {
+                return ['fr'];
+            }
+        };
+        $view = $services->get('ViewRenderer');
+        $labelFor = new \ReflectionMethod($dataType, 'labelFor');
+        $labelFor->setAccessible(true);
+
+        $this->assertSame('Français', $labelFor->invoke($dataType, 'fr', $view));
+
+        // The next labels are read without query.
+        $logger = new class implements \Doctrine\DBAL\Logging\SQLLogger {
+            public $count = 0;
+
+            public function startQuery($sql, ?array $params = null, ?array $types = null)
+            {
+                ++$this->count;
+            }
+
+            public function stopQuery()
+            {
+            }
+        };
+        $configuration = $services->get('Omeka\Connection')->getConfiguration();
+        $configuration->setSQLLogger($logger);
+        for ($i = 0; $i < 50; $i++) {
+            $this->assertSame('Allemand', $labelFor->invoke($dataType, 'de', $view));
+        }
+        $configuration->setSQLLogger(null);
+        $this->assertSame(0, $logger->count);
+    }
+
+    public function testCacheIsResetWhenATableIsSaved(): void
+    {
+        $table = $this->createTable([
+            'o:slug' => 'zzreset',
+            'o:title' => 'Zz reset',
+            'o:is_associative' => true,
+            'o:codes' => [['code' => 'a', 'label' => 'Alpha']],
+        ]);
+        $this->assertNotNull(\Table\DataType\Table::tableForBase($this->api(), 'zzreset'));
+        $this->assertNull(\Table\DataType\Table::tableForBase($this->api(), 'zzother'));
+
+        $this->api()->update('tables', $table->id(), ['o:slug' => 'zzother'], [], ['isPartial' => true]);
+        $this->assertNotNull(\Table\DataType\Table::tableForBase($this->api(), 'zzother'));
+        $this->assertNull(\Table\DataType\Table::tableForBase($this->api(), 'zzreset'));
+    }
 }
